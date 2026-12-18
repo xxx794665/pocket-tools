@@ -1,0 +1,13 @@
+{
+  "name": "pocket-tools",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline-first personal utility web apps with portable pure-TypeScript cores.",
+  "scripts": {
+    "dev:magnifier": "pnpm --filter @pocket-tools/page-magnifier-web dev",
+    "build:magnifier": "pnpm --filter @pocket-tools/page-magnifier-web build",
+    "build:magnifier:singlefile": "pnpm --filter @pocket-tools/page-magnifier-web build:singlefile",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

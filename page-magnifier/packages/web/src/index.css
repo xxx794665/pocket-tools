@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family:
+      "PingFang SC",
+      "Microsoft YaHei",
+      "Hiragino Sans GB",
+      "Noto Sans SC",
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+}
+
+/* Hidden on screen; exclusively shown during browser window.print() */
+#print-root {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #root {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+    width: 100%;
+  }
+
+  .pm-print-page {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    break-after: page;
+    page-break-after: always;
+    overflow: hidden;
+  }
+
+  .pm-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .pm-print-page img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+}
