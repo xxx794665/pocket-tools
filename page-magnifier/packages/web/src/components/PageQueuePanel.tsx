@@ -37,8 +37,8 @@ export function PageQueuePanel({
     <aside className="flex h-full flex-col border-r border-slate-200/90 bg-white">
       <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
         <div>
-          <h2 className="text-sm font-bold text-slate-800">页面队列</h2>
-          <p className="text-[11px] text-slate-500">共 {items.length} 个源页</p>
+          <h2 className="text-sm font-bold text-slate-800">页面列表</h2>
+          <p className="text-[11px] text-slate-500">共 {items.length} 页</p>
         </div>
         {items.length > 0 && (
           <button
@@ -46,7 +46,7 @@ export function PageQueuePanel({
             onClick={onClearAll}
             className="text-xs text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
           >
-            清空
+            清空列表
           </button>
         )}
       </div>
@@ -58,6 +58,10 @@ export function PageQueuePanel({
           const orientLabel =
             item.plan.optimalOrientation === "landscape" ? "横向" : "纵向";
           const gainPct = Math.round(item.plan.magnificationGain * 100);
+          const splitLabel =
+            item.plan.pageCount <= 1
+              ? "不分页"
+              : `分 ${item.plan.pageCount} 页`;
 
           return (
             <div
@@ -98,7 +102,7 @@ export function PageQueuePanel({
                         onToggleSelected(item.id);
                       }}
                       className="shrink-0 text-slate-400 hover:text-blue-600 cursor-pointer"
-                      title={item.selected ? "取消勾选导出" : "勾选参与导出"}
+                      title={item.selected ? "取消勾选此页" : "勾选此页参与输出"}
                     >
                       {item.selected ? (
                         <CheckSquare className="h-4 w-4 text-blue-600" />
@@ -110,14 +114,14 @@ export function PageQueuePanel({
 
                   <div className="mt-1 flex flex-wrap items-center gap-1">
                     <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
-                      拆 {item.plan.pageCount} 页
+                      {splitLabel}
                     </span>
                     <span className="inline-flex items-center rounded bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium text-blue-700">
                       {orientLabel} {item.plan.paperSize}
                     </span>
                     {gainPct > 105 && (
                       <span className="inline-flex items-center rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                        {gainPct}%
+                        放大 {gainPct}%
                       </span>
                     )}
                   </div>
@@ -125,13 +129,13 @@ export function PageQueuePanel({
                   {item.plan.hasSeamWarning && (
                     <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-amber-700">
                       <AlertTriangle className="h-3 w-3 shrink-0" />
-                      <span>已启重叠带</span>
+                      <span>分页处已留重叠</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Hover actions */}
+              {/* Reorder & delete actions */}
               <div className="mt-1.5 flex items-center justify-end gap-1 border-t border-slate-100 pt-1">
                 <button
                   type="button"
@@ -164,7 +168,7 @@ export function PageQueuePanel({
                     onRemoveItem(item.id);
                   }}
                   className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-                  title="删除此页"
+                  title="移除此页"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -183,7 +187,7 @@ export function PageQueuePanel({
             className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
           >
             <CopyCheck className="h-3.5 w-3.5" />
-            <span>将当前页参数应用到全部</span>
+            <span>应用当前设置到全部页面</span>
           </button>
         )}
         <button
@@ -192,7 +196,7 @@ export function PageQueuePanel({
           className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:border-blue-400 hover:text-blue-700 transition-colors cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>继续添加图片 / PDF</span>
+          <span>添加图片或 PDF</span>
         </button>
       </div>
     </aside>

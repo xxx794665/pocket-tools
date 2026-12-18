@@ -1,5 +1,5 @@
 import { clampContentBounds, detectContentBounds } from "./bounds.js";
-import { estimateDeskewAngle } from "./enhance.js";
+import { estimateDeskewAngle, rotateImageWhite } from "./enhance.js";
 import {
   computeUniformScaleForOrientation,
   getOrientedPaperMm,
@@ -141,17 +141,22 @@ export function createSplitPlan(
   overrides?: PlanOverrides,
 ): SplitPlan {
   const deskewAngleDeg = options.autoDeskew ? estimateDeskewAngle(image) : 0;
+  const workingImage =
+    Math.abs(deskewAngleDeg) > 0.25
+      ? rotateImageWhite(image, deskewAngleDeg)
+      : image;
+
   const contentBounds = overrides?.contentBounds
     ? clampContentBounds(overrides.contentBounds)
-    : detectContentBounds(image);
+    : detectContentBounds(workingImage);
 
   const contentW = Math.max(
     1,
-    (contentBounds.right - contentBounds.left) * image.width,
+    (contentBounds.right - contentBounds.left) * workingImage.width,
   );
   const contentH = Math.max(
     1,
-    (contentBounds.bottom - contentBounds.top) * image.height,
+    (contentBounds.bottom - contentBounds.top) * workingImage.height,
   );
 
   const { splitAxis, pageCount } = recommendSplitStrategy(
@@ -168,13 +173,18 @@ export function createSplitPlan(
     overrides.manualSeamPositions.length === pageCount - 1
   ) {
     seams = evaluateManualSeams(
-      image,
+      workingImage,
       contentBounds,
       splitAxis,
       overrides.manualSeamPositions,
     );
   } else {
-    seams = detectWhitespaceSeams(image, contentBounds, splitAxis, pageCount);
+    seams = detectWhitespaceSeams(
+      workingImage,
+      contentBounds,
+      splitAxis,
+      pageCount,
+    );
   }
 
   const slices = buildSheetSlices(

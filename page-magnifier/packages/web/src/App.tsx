@@ -399,32 +399,32 @@ export function App() {
                 <Upload className="h-7 w-7" />
               </div>
               <h2 className="text-xl font-bold text-slate-900">
-                拖入试卷扫描件、歌谱图片或 PDF
+                拖入试卷、曲谱图片或 PDF 文件
               </h2>
               <p className="mt-2 text-sm text-slate-500">
-                点击选择文件，或直接 <kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">Ctrl + V</kbd> 粘贴截图 · 支持 JPG / PNG / WebP / 多页 PDF
+                点击选择文件，或按 <kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">Ctrl + V</kbd> 直接粘贴截图 · 支持 JPG / PNG / WebP / 多页 PDF
               </p>
 
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs">
                 <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                  <div className="font-bold text-slate-800">A4 试卷 1 变 2</div>
+                  <div className="font-bold text-slate-800">试卷放大分页</div>
                   <p className="mt-1 text-slate-500">
-                    自动沿题间空白缝拆为 2 页横向 A4，字号等比放大约 141%
+                    自动寻找题间空白处分页，单面 A4 扩印为两页横向 A4，字号约放大 1.4 倍
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                  <div className="font-bold text-slate-800">老人高清歌谱</div>
+                  <div className="font-bold text-slate-800">曲谱与细字增强</div>
                   <p className="mt-1 text-slate-500">
-                    不切坏乐行，去灰底增白、细线附点加黑，全页音符大小一致
+                    智能避开文字与乐行，去除扫描灰底、加深细线与音符，跨页字号保持一致
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
                   <div className="font-bold text-slate-800 flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                    纯本地离线
+                    纯本地运行
                   </div>
                   <p className="mt-1 text-slate-500">
-                    图片绝不上传服务器，支持直接打印、多页 PDF 与 PNG 导出
+                    文件仅在浏览器本地处理，不上传网络，支持直接打印、导出 PDF 与图片
                   </p>
                 </div>
               </div>
@@ -434,7 +434,7 @@ export function App() {
             <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1">
                 <Sparkles className="h-3.5 w-3.5 text-blue-500" />
-                手边暂时没图？点此立刻体验：
+                快速体验示例：
               </span>
               <button
                 type="button"
@@ -442,7 +442,7 @@ export function App() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-colors cursor-pointer"
               >
                 <FileText className="h-3.5 w-3.5 text-blue-600" />
-                载入模拟 A4 数学试卷
+                A4 数学试卷
               </button>
               <button
                 type="button"
@@ -450,7 +450,7 @@ export function App() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-colors cursor-pointer"
               >
                 <Music className="h-3.5 w-3.5 text-emerald-600" />
-                载入模拟葫芦丝简谱
+                葫芦丝曲谱
               </button>
             </div>
           </div>
@@ -560,7 +560,7 @@ export function App() {
           <div className="rounded-2xl border-2 border-dashed border-blue-600 bg-white px-8 py-6 text-center shadow-xl">
             <Upload className="mx-auto mb-2 h-8 w-8 text-blue-600" />
             <p className="text-base font-bold text-slate-900">
-              松开鼠标，追加到页面队列
+              松开鼠标，添加到页面列表
             </p>
           </div>
         </div>

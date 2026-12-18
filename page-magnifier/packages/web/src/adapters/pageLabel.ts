@@ -53,22 +53,3 @@ export function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
     );
   });
 }
-
-export function canvasToJpegBytes(
-  canvas: HTMLCanvasElement,
-  quality = 0.94,
-): Promise<Uint8Array> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      async (blob) => {
-        if (!blob) {
-          reject(new Error("图像编码失败"));
-          return;
-        }
-        resolve(new Uint8Array(await blob.arrayBuffer()));
-      },
-      "image/jpeg",
-      quality,
-    );
-  });
-}

@@ -5,6 +5,7 @@ import {
   type PixelImage,
   type SplitPlan,
 } from "@pocket-tools/page-magnifier-core";
+import InlineRenderWorker from "./renderWorker.ts?worker&inline";
 import type {
   RenderWorkerRequest,
   RenderWorkerResponse,
@@ -24,21 +25,17 @@ const pending = new Map<
 
 function getWorker(): Worker | null {
   if (workerFailed || typeof Worker === "undefined") return null;
-  // In single-file HTML builds opened over file://, module workers may be blocked by CORS
-  if (typeof __SINGLEFILE__ !== "undefined" && __SINGLEFILE__) return null;
   if (workerInstance) return workerInstance;
 
   try {
-    const w = new Worker(new URL("./renderWorker.ts", import.meta.url), {
-      type: "module",
-    });
+    const w = new InlineRenderWorker();
     w.onmessage = (event: MessageEvent<RenderWorkerResponse>) => {
       const { id, result, error } = event.data;
       const entry = pending.get(id);
       if (!entry) return;
       pending.delete(id);
       if (error || !result) {
-        entry.reject(new Error(error ?? "Worker 渲染失败"));
+        entry.reject(new Error(error ?? "后台渲染失败"));
       } else {
         entry.resolve(result);
       }
@@ -48,7 +45,7 @@ function getWorker(): Worker | null {
       workerInstance?.terminate();
       workerInstance = null;
       for (const [, entry] of pending) {
-        entry.reject(new Error("Worker 不可用"));
+        entry.reject(new Error("后台渲染线程不可用"));
       }
       pending.clear();
     };
@@ -65,8 +62,9 @@ function yieldToUi(): Promise<void> {
 }
 
 /**
- * Render one Output Sheet in a Web Worker when available, falling back to an async
- * main-thread slice that yields between frames in file:// single-file mode.
+ * Render one Output Sheet inside an inline Blob Web Worker (works across standard builds
+ * AND offline file:// single-file HTML builds), falling back cleanly to async main-thread
+ * rendering if Worker creation is blocked.
  */
 export async function composeOutputSheetAsync(
   sourceImage: PixelImage,
@@ -78,7 +76,6 @@ export async function composeOutputSheetAsync(
   if (worker) {
     try {
       const id = nextRequestId++;
-      // Clone buffer if caller may reuse sourceImage across slices
       const clonedData = new Uint8ClampedArray(sourceImage.data);
       const req: RenderWorkerRequest = {
         id,

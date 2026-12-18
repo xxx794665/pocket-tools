@@ -8,6 +8,7 @@ import {
   detectWhitespaceSeams,
   formatPageLabel,
   resampleLanczos3,
+  rotateImageWhite,
   type PixelImage,
 } from "../index.js";
 
@@ -213,5 +214,26 @@ describe("@pocket-tools/page-magnifier-core", () => {
     // Center remains dark
     const center = (18 * 36 + 18) * 4;
     expect(up.data[center]!).toBeLessThan(30);
+  });
+
+  it("deskews a tilted page before detecting horizontal Whitespace Seams", () => {
+    const straight = createBlankImage(360, 480, 255);
+    // Tightly packed horizontal lines leaving only a narrow central gap at y=230..250
+    for (let y = 40; y <= 215; y += 16) {
+      drawRect(straight, 30, y, 330, y + 9, 25);
+    }
+    for (let y = 260; y <= 435; y += 16) {
+      drawRect(straight, 30, y, 330, y + 9, 25);
+    }
+
+    // Tilt by +3.5 degrees so un-deskewed horizontal rows cross lines
+    const tilted = rotateImageWhite(straight, 3.5);
+
+    const planWithDeskew = createSplitPlan(tilted, {
+      ...DEFAULT_PAGE_PLAN_OPTIONS,
+      autoDeskew: true,
+    });
+    expect(Math.abs(planWithDeskew.deskewAngleDeg)).toBeGreaterThan(2);
+    expect(planWithDeskew.hasSeamWarning).toBe(false);
   });
 });

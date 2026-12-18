@@ -16,7 +16,7 @@ interface ControlPanelProps {
 
 const PAGE_COUNT_CHOICES: Array<{ label: string; value: number | null }> = [
   { label: "自动", value: null },
-  { label: "不拆", value: 1 },
+  { label: "不分页", value: 1 },
   { label: "2 页", value: 2 },
   { label: "3 页", value: 3 },
   { label: "4 页", value: 4 },
@@ -29,18 +29,18 @@ const ENHANCEMENT_CHOICES: Array<{
 }> = [
   {
     value: "clear-document",
-    title: "清晰文档",
-    desc: "保留红批注/彩色，去灰底微锐化",
+    title: "清晰彩色",
+    desc: "去除纸张灰底并适度锐化，保留红笔批注与彩色插图",
   },
   {
     value: "high-contrast-mono",
-    title: "高对比黑白",
-    desc: "老人乐谱/纯文字强效增白加黑",
+    title: "黑白加深",
+    desc: "净白背景、加深细线与音符，适合曲谱与细字文档",
   },
   {
     value: "original",
-    title: "原图无损",
-    desc: "仅裁切与高清放大，不动色阶",
+    title: "保持原貌",
+    desc: "仅裁剪与高清放大，不改变原有色彩与明暗",
   },
 ];
 
@@ -53,10 +53,12 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
       {/* Split count */}
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="font-bold text-slate-800">拆分页数</span>
+          <span className="font-bold text-slate-800">分页数量</span>
           {options.pageCount !== null && (
             <span className="text-[11px] text-blue-600">
-              {options.pageCount === 1 ? "单页增强" : `固定拆为 ${options.pageCount} 页`}
+              {options.pageCount === 1
+                ? "单页增强，不分页"
+                : `固定分为 ${options.pageCount} 页`}
             </span>
           )}
         </div>
@@ -82,12 +84,12 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
 
         {/* Custom N pages input */}
         <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span>更多页数（5~12页长图）：</span>
+          <span>自定义页数（5~12 页长图）：</span>
           <input
             type="number"
             min={5}
             max={12}
-            placeholder="自定义"
+            placeholder="页数"
             value={isCustomCount ? options.pageCount ?? "" : ""}
             onChange={(e) => {
               const v = parseInt(e.target.value, 10);
@@ -102,7 +104,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
 
       {/* Enhancement Preset */}
       <div>
-        <span className="mb-1.5 block font-bold text-slate-800">清晰度增强</span>
+        <span className="mb-1.5 block font-bold text-slate-800">画面增强</span>
         <div className="space-y-1.5">
           {ENHANCEMENT_CHOICES.map((preset) => {
             const active = options.enhancementPreset === preset.value;
@@ -137,7 +139,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
       {/* Split axis & paper */}
       <div className="grid grid-cols-2 gap-2.5">
         <div>
-          <label className="mb-1 block font-bold text-slate-800">拆分方向</label>
+          <label className="mb-1 block font-bold text-slate-800">分页方向</label>
           <select
             value={options.splitAxis}
             onChange={(e) =>
@@ -145,14 +147,14 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
             }
             className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
           >
-            <option value="auto">自动识别</option>
-            <option value="horizontal">水平上下拆</option>
-            <option value="vertical">垂直左右拆</option>
+            <option value="auto">自动判断</option>
+            <option value="horizontal">上下分页</option>
+            <option value="vertical">左右分页</option>
           </select>
         </div>
 
         <div>
-          <label className="mb-1 block font-bold text-slate-800">目标纸张</label>
+          <label className="mb-1 block font-bold text-slate-800">打印纸张</label>
           <select
             value={options.paperSize}
             onChange={(e) =>
@@ -169,7 +171,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
         </div>
 
         <div>
-          <label className="mb-1 block font-bold text-slate-800">纸张朝向</label>
+          <label className="mb-1 block font-bold text-slate-800">纸张方向</label>
           <select
             value={options.orientation}
             onChange={(e) =>
@@ -177,14 +179,14 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
             }
             className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
           >
-            <option value="auto">自动最大扩印</option>
-            <option value="portrait">固定纵向</option>
-            <option value="landscape">固定横向</option>
+            <option value="auto">自动（优先放大字号）</option>
+            <option value="portrait">纵向</option>
+            <option value="landscape">横向</option>
           </select>
         </div>
 
         <div>
-          <label className="mb-1 block font-bold text-slate-800">导出清晰度</label>
+          <label className="mb-1 block font-bold text-slate-800">输出清晰度</label>
           <select
             value={options.dpi}
             onChange={(e) =>
@@ -192,8 +194,8 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
             }
             className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
           >
-            <option value={300}>300 DPI（印刷高清）</option>
-            <option value={200}>200 DPI（快速标准）</option>
+            <option value={300}>300 DPI（高清打印）</option>
+            <option value={200}>200 DPI（标准清晰）</option>
           </select>
         </div>
       </div>
@@ -202,7 +204,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
       <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <span className="font-semibold text-slate-700">安全打印边距</span>
+            <span className="font-semibold text-slate-700">打印留白边距</span>
             <span className="tabular-nums font-bold text-slate-900">
               {options.printMarginMm} mm
             </span>
@@ -222,7 +224,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
 
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <span className="font-semibold text-slate-700">切缝重叠带保护</span>
+            <span className="font-semibold text-slate-700">分页重叠留边</span>
             <span className="tabular-nums font-bold text-slate-900">
               {Math.round(options.overlapRatio * 100)}%
             </span>
@@ -245,7 +247,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
               onChange={(e) => onChange({ forceOverlap: e.target.checked })}
               className="rounded border-slate-300 text-blue-600"
             />
-            <span>所有刀口始终保留重叠带（默认仅无干净缝时触发）</span>
+            <span>所有分页处均保留重叠内容（默认仅在跨图表处自动启用）</span>
           </label>
         </div>
       </div>
@@ -253,7 +255,7 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
       {/* Page label & Deskew */}
       <div className="space-y-2.5">
         <div>
-          <label className="mb-1 block font-bold text-slate-800">页码角标</label>
+          <label className="mb-1 block font-bold text-slate-800">底部页码</label>
           <select
             value={options.pageLabelStyle}
             onChange={(e) =>
@@ -261,9 +263,9 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
             }
             className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
           >
-            <option value="chinese">中文页码（第 1 页 / 共 2 页）</option>
-            <option value="compact">简洁页码（1 / 2）</option>
-            <option value="none">不显示页码</option>
+            <option value="chinese">第 1 页 / 共 2 页</option>
+            <option value="compact">1 / 2</option>
+            <option value="none">不添加页码</option>
           </select>
         </div>
 
@@ -276,10 +278,10 @@ export function ControlPanel({ options, onChange }: ControlPanelProps) {
           />
           <div>
             <div className="font-semibold text-slate-800">
-              小角度自动扶正（±5°）
+              轻微歪斜自动摆正
             </div>
             <div className="text-[11px] text-slate-500">
-              仅在扫描件轻微歪斜时开启，端正文档建议保持关闭
+              自动校正 ±5° 以内的扫描倾斜，端正页面无需开启
             </div>
           </div>
         </label>

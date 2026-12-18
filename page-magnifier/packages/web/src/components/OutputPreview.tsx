@@ -6,7 +6,7 @@ import type { PageQueueItem } from "../types.js";
 
 interface OutputPreviewProps {
   item: PageQueueItem;
-  /** Offset of this Source Page's first Output Sheet in the overall selected batch (1-based). */
+  /** Offset of this page's first output sheet in the overall selected batch (1-based). */
   batchStartPage: number;
   batchTotalPages: number;
 }
@@ -89,7 +89,7 @@ export function OutputPreview({
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Eye className="h-4 w-4 text-blue-600" />
-          <h2 className="text-sm font-bold text-slate-800">成品页实时预览</h2>
+          <h2 className="text-sm font-bold text-slate-800">输出效果预览</h2>
         </div>
 
         <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer select-none">
@@ -99,7 +99,7 @@ export function OutputPreview({
             onChange={(e) => setShowMarginGuide(e.target.checked)}
             className="rounded border-slate-300 text-blue-600"
           />
-          <span>显示打印边距</span>
+          <span>显示页边距参考线</span>
         </label>
       </div>
 
@@ -109,7 +109,7 @@ export function OutputPreview({
           <div className="relative inline-block bg-white shadow-md ring-1 ring-slate-300/80">
             <img
               src={previewUrl}
-              alt={`成品第 ${safeSliceIndex + 1} 页预览`}
+              alt={`第 ${safeSliceIndex + 1} 页输出预览`}
               className="block max-h-[235px] max-w-full w-auto h-auto object-contain"
             />
             {showMarginGuide && item.plan.printMarginMm > 0 && (
@@ -142,7 +142,7 @@ export function OutputPreview({
               disabled={safeSliceIndex === 0}
               onClick={() => setSliceIndex((i) => Math.max(0, i - 1))}
               className="rounded-md border border-slate-300 bg-white p-1 text-slate-700 hover:bg-slate-50 disabled:opacity-35 cursor-pointer"
-              aria-label="上一成品页"
+              aria-label="上一页"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -156,7 +156,7 @@ export function OutputPreview({
                 setSliceIndex((i) => Math.min(sliceCount - 1, i + 1))
               }
               className="rounded-md border border-slate-300 bg-white p-1 text-slate-700 hover:bg-slate-50 disabled:opacity-35 cursor-pointer"
-              aria-label="下一成品页"
+              aria-label="下一页"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>

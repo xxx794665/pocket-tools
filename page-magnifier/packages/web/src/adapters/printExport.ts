@@ -1,7 +1,5 @@
-import { createSplitPlan } from "@pocket-tools/page-magnifier-core";
 import type { PageQueueItem } from "../types.js";
-import { canvasToPngBlob, renderComposedSheetToCanvas } from "./pageLabel.js";
-import { composeOutputSheetAsync } from "./workerClient.js";
+import { streamRenderedOutputSheets } from "./sheetStream.js";
 
 const DYNAMIC_STYLE_ID = "pm-dynamic-print-style";
 
@@ -14,59 +12,19 @@ export async function printQueueDirectly(
   items: readonly PageQueueItem[],
   onProgress: (current: number, total: number, message: string) => void,
 ): Promise<void> {
-  const selected = items.filter((item) => item.selected);
-  if (selected.length === 0) return;
-
   const printRoot = document.getElementById("print-root");
   if (!printRoot) throw new Error("未找到打印容器 #print-root");
 
-  const totalOutputSheets = selected.reduce(
-    (sum, item) => sum + item.plan.slices.length,
-    0,
-  );
-
-  // Clean any leftover print artifacts
   printRoot.innerHTML = "";
   const createdUrls: string[] = [];
   const pageRules = new Map<string, { w: number; h: number }>();
   const pageElements: HTMLDivElement[] = [];
 
-  let renderedCount = 0;
-
-  for (const item of selected) {
-    onProgress(renderedCount, totalOutputSheets, `正在准备打印：${item.name}`);
-    const fullImage = await item.loadFullImage();
-
-    const fullPlan = createSplitPlan(fullImage, item.options, {
-      contentBounds: item.plan.contentBounds,
-      manualSeamPositions: item.plan.seams.map((s) => s.position),
-    });
-
-    for (let s = 0; s < fullPlan.slices.length; s++) {
-      renderedCount++;
-      onProgress(
-        renderedCount,
-        totalOutputSheets,
-        `正在渲染打印页 ${renderedCount} / ${totalOutputSheets}`,
-      );
-
-      const composed = await composeOutputSheetAsync(fullImage, fullPlan, s, {
-        dpi: item.options.dpi,
-        enhancementPreset: item.options.enhancementPreset,
-        pageLabelStyle: item.options.pageLabelStyle,
-      });
-
-      const canvas = renderComposedSheetToCanvas(
-        composed,
-        renderedCount,
-        totalOutputSheets,
-        item.options.pageLabelStyle,
-      );
-      const blob = await canvasToPngBlob(canvas);
-      canvas.width = 0;
-      canvas.height = 0;
-
-      const url = URL.createObjectURL(blob);
+  const { selected } = await streamRenderedOutputSheets(
+    items,
+    onProgress,
+    ({ composed, globalPageNumber, pngBlob }) => {
+      const url = URL.createObjectURL(pngBlob);
       createdUrls.push(url);
 
       const ruleName = `pm-p-${Math.round(composed.sheetWidthMm)}x${Math.round(composed.sheetHeightMm)}`;
@@ -83,13 +41,14 @@ export async function printQueueDirectly(
 
       const img = document.createElement("img");
       img.src = url;
-      img.alt = `打印第 ${renderedCount} 页`;
+      img.alt = `打印第 ${globalPageNumber} 页`;
       div.appendChild(img);
       pageElements.push(div);
-    }
-  }
+    },
+  );
 
-  // Inject dynamic @page rules
+  if (selected.length === 0) return;
+
   document.getElementById(DYNAMIC_STYLE_ID)?.remove();
   const styleEl = document.createElement("style");
   styleEl.id = DYNAMIC_STYLE_ID;
@@ -111,13 +70,8 @@ export async function printQueueDirectly(
     printRoot.appendChild(el);
   }
 
-  // Wait for every <img> in printRoot to decode before opening the print dialog
   const imgs = Array.from(printRoot.querySelectorAll("img"));
-  await Promise.all(
-    imgs.map((img) =>
-      img.decode().catch(() => undefined),
-    ),
-  );
+  await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
 
   const cleanup = () => {
     window.removeEventListener("afterprint", cleanup);
@@ -126,8 +80,6 @@ export async function printQueueDirectly(
     for (const u of createdUrls) URL.revokeObjectURL(u);
   };
   window.addEventListener("afterprint", cleanup);
-
-  // Fallback cleanup after 5 minutes in case afterprint doesn't fire in some browsers
   setTimeout(cleanup, 300_000);
   window.print();
 }

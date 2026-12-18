@@ -49,5 +49,5 @@ The physical safe whitespace reserved around all four edges of an **Output Sheet
 _Avoid_: Padding, border, whitespace
 
 **Enhancement Preset**:
-A deterministic readability processing profile applied to a **Source Page**, consisting of Clear Document (color-preserving), High-Contrast Monochrome (elderly-friendly ink darkening), or Original Lossless.
+A deterministic readability processing profile applied to a **Source Page**, consisting of Clear Color (background whitening with color preservation), Monochrome Ink Boost (high-contrast grayscale darkening for notation and fine print), or Keep Original.
 _Avoid_: Filter, effect, style

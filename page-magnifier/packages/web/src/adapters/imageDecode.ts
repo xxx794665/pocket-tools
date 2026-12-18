@@ -233,7 +233,7 @@ export async function createDemoSourcePage(
   const previewUrl = previewCanvas.toDataURL("image/png");
 
   return {
-    name: kind === "exam" ? "模拟A4数学试卷" : "模拟葫芦丝简谱",
+    name: kind === "exam" ? "示例：A4 数学试卷" : "示例：葫芦丝曲谱",
     sourceKind: "image",
     originalWidth: canvas.width,
     originalHeight: canvas.height,

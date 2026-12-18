@@ -12,14 +12,11 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       ...(isSingleFile ? [viteSingleFile()] : []),
     ],
-    define: {
-      __SINGLEFILE__: JSON.stringify(isSingleFile),
-    },
     build: {
       target: "es2022",
       outDir: isSingleFile ? "dist-singlefile" : "dist",
       assetsInlineLimit: isSingleFile ? 100_000_000 : 4096,
-      chunkSizeWarningLimit: 2500,
+      chunkSizeWarningLimit: 2600,
     },
     worker: {
       format: "es",

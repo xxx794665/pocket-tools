@@ -40,16 +40,11 @@ export function HeaderBar({
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <div className="flex items-baseline gap-2">
-              <h1 className="text-base font-bold tracking-tight text-slate-900">
-                大字拆页印
-              </h1>
-              <span className="text-xs font-medium text-slate-400">
-                Page Magnifier
-              </span>
-            </div>
+            <h1 className="text-base font-bold tracking-tight text-slate-900">
+              清晰拆页印
+            </h1>
             <p className="text-xs text-slate-500">
-              100% 本地离线处理 · 试卷与歌谱智能放大拆分
+              试卷、曲谱与文档放大分页工具 · 本地离线处理
             </p>
           </div>
         </div>
@@ -70,11 +65,11 @@ export function HeaderBar({
             totalSourcePages > 0 && (
               <div className="hidden md:flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
                 <span>
-                  已选 <strong className="text-slate-900">{selectedSourcePages}</strong> / {totalSourcePages} 源页
+                  已选 <strong className="text-slate-900">{selectedSourcePages}</strong> 页（共 {totalSourcePages} 页）
                 </span>
-                <span className="text-slate-300">→</span>
+                <span className="text-slate-300">·</span>
                 <span>
-                  将输出 <strong className="text-blue-700">{totalOutputSheets}</strong> 张成品页
+                  预计输出 <strong className="text-blue-700">{totalOutputSheets}</strong> 页
                 </span>
               </div>
             )
@@ -97,10 +92,10 @@ export function HeaderBar({
               onClick={onExportPng}
               disabled={disabled}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 disabled:opacity-45 transition-colors cursor-pointer"
-              title="导出高清 PNG（多页自动打包 ZIP）"
+              title="保存为高清 PNG 图片，多页自动打包为 ZIP"
             >
               <FileImage className="h-4 w-4 text-slate-600" />
-              <span>导出图片</span>
+              <span>保存图片</span>
             </button>
 
             <button
@@ -108,7 +103,7 @@ export function HeaderBar({
               onClick={onDirectPrint}
               disabled={disabled}
               className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 active:bg-blue-200/70 disabled:opacity-45 transition-colors cursor-pointer"
-              title="直接调用浏览器打印对话框"
+              title="直接打开打印机对话框进行打印"
             >
               <Printer className="h-4 w-4" />
               <span>直接打印</span>
@@ -119,7 +114,7 @@ export function HeaderBar({
               onClick={onExportPdf}
               disabled={disabled}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 disabled:opacity-45 transition-colors cursor-pointer"
-              title="导出打印就绪的多页 A4 PDF"
+              title="导出可直接打印的多页 PDF 文件"
             >
               <Download className="h-4 w-4" />
               <span>导出 PDF</span>

@@ -24,6 +24,12 @@ type DragTarget =
   | { kind: "edge"; edge: "left" | "right" | "top" | "bottom" }
   | { kind: "seam"; index: number };
 
+function formatSeamLabel(index: number, totalSeams: number, isWarn: boolean): string {
+  const base =
+    totalSeams === 1 ? "分页线" : `第 ${index + 1} / ${index + 2} 页分界`;
+  return isWarn ? `${base} · 已留重叠` : base;
+}
+
 export function SourceEditor({
   item,
   onChangeBounds,
@@ -53,9 +59,12 @@ export function SourceEditor({
 
     if (target.kind === "edge") {
       const next: ContentBounds = {
-        left: target.edge === "left" ? Math.min(nx, bounds.right - 0.1) : bounds.left,
-        right: target.edge === "right" ? Math.max(nx, bounds.left + 0.1) : bounds.right,
-        top: target.edge === "top" ? Math.min(ny, bounds.bottom - 0.1) : bounds.top,
+        left:
+          target.edge === "left" ? Math.min(nx, bounds.right - 0.1) : bounds.left,
+        right:
+          target.edge === "right" ? Math.max(nx, bounds.left + 0.1) : bounds.right,
+        top:
+          target.edge === "top" ? Math.min(ny, bounds.bottom - 0.1) : bounds.top,
         bottom:
           target.edge === "bottom" ? Math.max(ny, bounds.top + 0.1) : bounds.bottom,
       };
@@ -92,6 +101,12 @@ export function SourceEditor({
   };
 
   const gainPercent = Math.round(plan.magnificationGain * 100);
+  const splitSummary =
+    plan.pageCount <= 1
+      ? "不分页"
+      : `${isHorizontal ? "上下分" : "左右分"} ${plan.pageCount} 页`;
+  const orientLabel =
+    plan.optimalOrientation === "landscape" ? "横向" : "纵向";
 
   return (
     <section className="flex h-full flex-col bg-[#f1f0eb]">
@@ -104,14 +119,15 @@ export function SourceEditor({
           </span>
           <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">
             <Sparkles className="h-3 w-3" />
-            {isHorizontal ? "水平上下拆" : "垂直左右拆"} {plan.pageCount} 页 ·{" "}
-            {plan.optimalOrientation === "landscape" ? "横向" : "纵向"}{" "}
-            {plan.paperSize}
-            {gainPercent > 105 ? `（字号约 ${gainPercent}%）` : ""}
+            {splitSummary} · {orientLabel} {plan.paperSize}
+            {gainPercent > 105 ? `（约放大 ${gainPercent}%）` : ""}
           </span>
           {plan.deskewAngleDeg !== 0 && (
             <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
-              已扶正 {plan.deskewAngleDeg > 0 ? `+${plan.deskewAngleDeg}°` : `${plan.deskewAngleDeg}°`}
+              已自动摆正{" "}
+              {plan.deskewAngleDeg > 0
+                ? `+${plan.deskewAngleDeg}°`
+                : `${plan.deskewAngleDeg}°`}
             </span>
           )}
         </div>
@@ -124,7 +140,7 @@ export function SourceEditor({
               className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               <Crop className="h-3 w-3" />
-              <span>恢复自动裁剪</span>
+              <span>重置裁剪范围</span>
             </button>
           )}
           {item.manualSeams && (
@@ -134,20 +150,20 @@ export function SourceEditor({
               className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
-              <span>恢复自动刀口</span>
+              <span>重置分页位置</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Warning banner when a seam hits content */}
+      {/* Warning banner when a seam crosses dense graphics/tables */}
       {plan.hasSeamWarning && (
         <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-800">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
           <span>
-            橙色刀口附近未检测到纯空白缝（可能跨越表格或大图），已自动启用{" "}
-            <strong>{Math.round(item.options.overlapRatio * 100)}% 重叠带</strong>
-            防切字，您也可直接拖动刀口微调位置。
+            橙色分页线经过了图表或密集内容，已自动保留{" "}
+            <strong>{Math.round(item.options.overlapRatio * 100)}% 重叠内容</strong>
+            以防缺字；您也可以直接拖动分页线调整位置。
           </span>
         </div>
       )}
@@ -204,11 +220,13 @@ export function SourceEditor({
             }}
           />
 
-          {/* Draggable Content Bounds edges (for trimming borders / watermarks) */}
+          {/* Draggable Content Bounds edges */}
           <div
             role="slider"
-            aria-label="调整上裁剪边"
-            onPointerDown={(e) => handlePointerDown(e, { kind: "edge", edge: "top" })}
+            aria-label="拖动上边框调整裁剪范围"
+            onPointerDown={(e) =>
+              handlePointerDown(e, { kind: "edge", edge: "top" })
+            }
             className="absolute z-20 flex items-center justify-center cursor-ns-resize group"
             style={{
               left: `${bounds.left * 100}%`,
@@ -222,7 +240,7 @@ export function SourceEditor({
 
           <div
             role="slider"
-            aria-label="调整下裁剪边（可拖起裁掉底部水印）"
+            aria-label="拖动下边框调整裁剪范围"
             onPointerDown={(e) =>
               handlePointerDown(e, { kind: "edge", edge: "bottom" })
             }
@@ -239,8 +257,10 @@ export function SourceEditor({
 
           <div
             role="slider"
-            aria-label="调整左裁剪边"
-            onPointerDown={(e) => handlePointerDown(e, { kind: "edge", edge: "left" })}
+            aria-label="拖动左边框调整裁剪范围"
+            onPointerDown={(e) =>
+              handlePointerDown(e, { kind: "edge", edge: "left" })
+            }
             className="absolute z-20 flex items-center justify-center cursor-ew-resize group"
             style={{
               top: `${bounds.top * 100}%`,
@@ -254,8 +274,10 @@ export function SourceEditor({
 
           <div
             role="slider"
-            aria-label="调整右裁剪边"
-            onPointerDown={(e) => handlePointerDown(e, { kind: "edge", edge: "right" })}
+            aria-label="拖动右边框调整裁剪范围"
+            onPointerDown={(e) =>
+              handlePointerDown(e, { kind: "edge", edge: "right" })
+            }
             className="absolute z-20 flex items-center justify-center cursor-ew-resize group"
             style={{
               top: `${bounds.top * 100}%`,
@@ -303,19 +325,20 @@ export function SourceEditor({
             );
           })}
 
-          {/* Draggable Whitespace Seams */}
+          {/* Draggable pagination lines */}
           {plan.seams.map((seam, idx) => {
             const isWarn = seam.hasWarning;
             const lineColor = isWarn ? "border-amber-500" : "border-blue-600";
             const pillColor = isWarn
               ? "bg-amber-600 text-white"
               : "bg-blue-600 text-white";
+            const labelText = formatSeamLabel(idx, plan.seams.length, isWarn);
 
             return isHorizontal ? (
               <div
                 key={`seam-${idx}`}
                 role="slider"
-                aria-label={`拖动第 ${idx + 1} 条水平切割线`}
+                aria-label={`拖动调整${labelText}`}
                 onPointerDown={(e) =>
                   handlePointerDown(e, { kind: "seam", index: idx })
                 }
@@ -331,18 +354,17 @@ export function SourceEditor({
                   className={`w-full border-t-2 border-dashed ${lineColor}`}
                 />
                 <span
-                  className={`absolute inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-sm whitespace-nowrap ${pillColor}`}
+                  className={`absolute inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm whitespace-nowrap ${pillColor}`}
                 >
                   <Scissors className="h-3 w-3" />
-                  刀口 {idx + 1}
-                  {isWarn ? " · 重叠保护" : ""}
+                  {labelText}
                 </span>
               </div>
             ) : (
               <div
                 key={`seam-${idx}`}
                 role="slider"
-                aria-label={`拖动第 ${idx + 1} 条垂直切割线`}
+                aria-label={`拖动调整${labelText}`}
                 onPointerDown={(e) =>
                   handlePointerDown(e, { kind: "seam", index: idx })
                 }
@@ -358,10 +380,10 @@ export function SourceEditor({
                   className={`h-full border-l-2 border-dashed ${lineColor}`}
                 />
                 <span
-                  className={`absolute inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-sm whitespace-nowrap ${pillColor}`}
+                  className={`absolute inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm whitespace-nowrap ${pillColor}`}
                 >
                   <Scissors className="h-3 w-3" />
-                  刀口 {idx + 1}
+                  {labelText}
                 </span>
               </div>
             );
@@ -372,10 +394,12 @@ export function SourceEditor({
       {/* Bottom hint bar */}
       <div className="border-t border-slate-200/80 bg-white/75 px-4 py-1.5 text-[11px] text-slate-500 flex items-center justify-between">
         <span>
-          提示：拖动<strong className="text-emerald-700">绿色四边手柄</strong>可裁掉白边或底部水印；拖动
-          <strong className="text-blue-700">蓝色虚线刀口</strong>可微调分页位置。
+          拖动<strong className="text-emerald-700">绿色边框</strong>可裁去多余白边或页脚水印；拖动
+          <strong className="text-blue-700">蓝色分页线</strong>可微调分页位置
         </span>
-        <span className="hidden sm:inline text-slate-400">支持 Ctrl+V 粘贴截图</span>
+        <span className="hidden sm:inline text-slate-400">
+          支持 Ctrl + V 直接粘贴截图
+        </span>
       </div>
     </section>
   );
