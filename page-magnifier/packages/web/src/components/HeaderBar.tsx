@@ -41,10 +41,10 @@ export function HeaderBar({
           </div>
           <div>
             <h1 className="text-base font-bold tracking-tight text-slate-900">
-              清晰拆页印
+              放大打印助手
             </h1>
             <p className="text-xs text-slate-500">
-              试卷、曲谱与文档放大分页工具 · 本地离线处理
+              把字太小的试卷、曲谱自动放大成多页打印
             </p>
           </div>
         </div>
