@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Pocket Tools 口袋工具箱 — 轻量、纯本地离线运行的个人实用小工具集合。"
+    />
+    <title>Pocket Tools · 口袋工具箱</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M8 10.5A2.5 2.5 0 0 1 10.5 8h11A2.5 2.5 0 0 1 24 10.5v7.2a6.8 6.8 0 0 1-6.8 6.8h-2.4A6.8 6.8 0 0 1 8 17.7v-7.2Z' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M8.5 13h15' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("pocket-tools-theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme =
+            stored === "dark" || stored === "light"
+              ? stored
+              : prefersDark
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+          document.documentElement.style.colorScheme = "light";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="./" aria-label="Pocket Tools 首页">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 4 13.5V7Z" />
+                <path d="M4.5 10.5h15" />
+                <path d="M12 10.5v2" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">Pocket Tools</span>
+              <span class="brand-sub">口袋工具箱</span>
+            </span>
+          </a>
+
+          <div class="search-wrap" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="tool-search"
+              class="search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="搜索工具、格式或场景..."
+              aria-label="搜索工具"
+            />
+            <button
+              id="search-clear"
+              class="search-clear"
+              type="button"
+              aria-label="清空搜索"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+            <kbd id="search-kbd" class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+          </div>
+
+          <div class="topbar-actions">
+            <span class="offline-pill" title="全部工具在本地浏览器运行，不上传文件">
+              <span class="offline-dot" aria-hidden="true"></span>
+              <span>100% 本地离线</span>
+            </span>
+
+            <a
+              class="icon-btn"
+              href="https://github.com/xxx794665/pocket-tools"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="GitHub 仓库"
+              title="查看 GitHub 源码"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+            </a>
+
+            <button
+              id="theme-toggle"
+              class="icon-btn"
+              type="button"
+              aria-label="切换深浅色主题"
+              title="切换深浅色主题"
+            >
+              <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span>纯净 · 无后台 · 开箱即用</span>
+          </div>
+          <h1 id="hero-title" class="hero-title">口袋工具箱</h1>
+          <p class="hero-subtitle">轻量、纯本地、即开即用的个人效率小工具</p>
+        </section>
+
+        <section class="tools-section" aria-label="工具列表">
+          <div id="search-status" class="search-status" aria-live="polite" hidden></div>
+          <div id="tool-grid" class="tool-grid"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <p class="empty-title">没有找到匹配的小工具</p>
+            <p class="empty-desc">试试搜索「打印」「PDF」「试卷」或「曲谱」</p>
+            <button id="empty-reset" class="secondary-btn" type="button">清空搜索条件</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <span class="footer-domain">tools.xxx794665.party</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span>所有工具均在浏览器本地运行，不上传任何数据</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span>Pocket Tools</span>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
